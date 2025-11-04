@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incidental Interaction: The Continuum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .continuum-visual {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .continuum-line {
+            position: relative;
+            height: 250px;
+            margin: 60px 0 40px;
+        }
+        
+        .line {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 6px;
+            background: linear-gradient(to right, #9f7aea, #4299e1, #48bb78);
+            border-radius: 3px;
+        }
+        
+        .stage {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .stage.incidental { left: 15%; }
+        .stage.expected { left: 50%; }
+        .stage.intentional { left: 85%; }
+        
+        .stage-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        .incidental .stage-dot { background: #9f7aea; }
+        .expected .stage-dot { background: #4299e1; }
+        .intentional .stage-dot { background: #48bb78; }
+        
+        .stage-label {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            white-space: nowrap;
+        }
+        
+        .stage-desc {
+            font-size: 0.85em;
+            color: #666;
+            max-width: 180px;
+        }
+        
+        .user-position {
+            position: absolute;
+            top: 50%;
+            left: 15%;
+            transform: translate(-50%, -50%);
+            transition: left 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+        
+        .user-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 4px solid white;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .user-label {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5576c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .transition-zone {
+            position: absolute;
+            top: 80px;
+            height: 60px;
+            background: rgba(66, 153, 225, 0.1);
+            border: 2px dashed #4299e1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #2c5282;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .transition-zone.active {
+            opacity: 1;
+        }
+        
+        .comprehension-zone {
+            left: 20%;
+            width: 25%;
+        }
+        
+        .cooptation-zone {
+            right: 20%;
+            width: 25%;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .demo-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .demo-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .computer-workspace {
+            background: #1a202c;
+            border-radius: 15px;
+            padding: 20px;
+            border: 3px solid #2d3748;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .window-bar {
+            background: #2d3748;
+            padding: 10px 15px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .window-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .dot-red { background: #fc5c65; }
+        .dot-yellow { background: #fed330; }
+        .dot-green { background: #26de81; }
+        
+        .window-title {
+            color: #a0aec0;
+            font-size: 0.9em;
+            margin-left: auto;
+        }
+        
+        .document-area {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 250px;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+        
+        .copy-text {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border: 2px dashed #ffc107;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: all;
+        }
+        
+        .copy-text:hover {
+            background: #ffe69c;
+            transform: translateY(-2px);
+        }
+        
+        .copy-text.selected {
+            background: #4299e1;
+            color: white;
+            border-color: #2c5282;
+        }
+        
+        .sidebar-toolbar {
+            background: #2d3748;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 200px;
+        }
+        
+        .toolbar-title {
+            color: #a0aec0;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .toolbar-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .toolbar-items.visible {
+            opacity: 1;
+        }
+        
+        .toolbar-item {
+            background: #4a5568;
+            padding: 12px;
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .toolbar-icon {
+            font-size: 20px;
+        }
+        
+        .action-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 100%;
+        }
+        
+        .action-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .action-btn:active {
+            transform: translateY(0);
+        }
+        
+        .stage-indicator {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.5s ease;
+        }
+        
+        .stage-indicator.incidental {
+            background: #e9d8fd;
+            color: #6b46c1;
+            border-left: 4px solid #9f7aea;
+        }
+        
+        .stage-indicator.expected {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+        }
+        
+        .stage-indicator.intentional {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #48bb78;
+        }
+        
+        .info-panel {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid #e2e8f0;
+        }
+        
+        .thought-bubble {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            position: relative;
+            font-style: italic;
+            color: #856404;
+            padding-left: 45px;
+        }
+        
+        .thought-bubble::before {
+            content: '💭';
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            font-size: 24px;
+        }
+        
+        .system-note {
+            background: #e7f3ff;
+            border: 2px solid #4299e1;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            position: relative;
+            color: #2c5282;
+            padding-left: 45px;
+        }
+        
+        .system-note::before {
+            content: '⚙️';
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            font-size: 24px;
+        }
+        
+        .interaction-count {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .reset-btn {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.9em;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .reset-btn:hover {
+            background: #c53030;
+        }
+        
+        .definition-box {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .definition-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 968px) {
+            .demo-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="continuum-visual">
+            <h2 style="text-align: center; margin-bottom: 10px; color: #667eea;">The Interaction Continuum</h2>
+            
+            <div class="continuum-line">
+                <div class="line"></div>
+                
+                <div class="user-position" id="userPosition">
+                    <div class="user-label" id="userLabel">YOU ARE HERE</div>
+                    <div class="user-icon">👤</div>
+                </div>
+                
+                <div class="transition-zone comprehension-zone" id="comprehensionZone">
+                    ➜ COMPREHENSION<br>
+                    <small>Becoming aware</small>
+                </div>
+                <div class="transition-zone cooptation-zone" id="cooptionZone">
+                    ➜ CO-OPTION<br>
+                    <small>Exploiting behavior</small>
+                </div>
+                
+                <div class="stage incidental">
+                    <div class="stage-dot"></div>
+                    <div class="stage-label">Incidental</div>
+                    <div class="stage-desc">"I'm just copying text"</div>
+                </div>
+                
+                <div class="stage expected">
+                    <div class="stage-dot"></div>
+                    <div class="stage-label">Expected</div>
+                    <div class="stage-desc">"I know tools will appear"</div>
+                </div>
+                
+                <div class="stage intentional">
+                    <div class="stage-dot"></div>
+                    <div class="stage-label">Intentional</div>
+                    <div class="stage-desc">"I'm copying to trigger suggestions"</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <div class="demo-layout">
+                <div class="computer-workspace">
+                    <div class="window-bar">
+                        <div class="window-dot dot-red"></div>
+                        <div class="window-dot dot-yellow"></div>
+                        <div class="window-dot dot-green"></div>
+                        <span class="window-title">Document.txt</span>
+                    </div>
+                    
+                    <div class="document-area" id="documentArea">
+                        <p style="margin-bottom: 15px;">Working on your document...</p>
+                        <div class="copy-text" id="copyText" onclick="copyText()">
+                            Click to copy this text
+                        </div>
+                        <p style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                            (Your goal: Copy text to paste into an email)
+                        </p>
+                    </div>
+                    
+                    <div class="sidebar-toolbar">
+                        <div class="toolbar-title">🤖 Smart Clipboard Assistant</div>
+                        <div class="toolbar-items" id="toolbarItems">
+                            <div style="color: #a0aec0; text-align: center; font-size: 0.85em; padding: 20px;">
+                                Waiting for clipboard activity...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="action-btn" onclick="copyText()" style="margin-top: 15px;">
+                        📋 Copy Text to Clipboard
+                    </button>
+                </div>
+                
+                <div class="info-panel">
+                    <h3 style="margin-bottom: 15px; color: #667eea;">Your Perspective (Evolving)</h3>
+                    
+                    <div id="narrative" style="font-size: 1.05em; line-height: 1.8; margin-bottom: 20px;">
+                        <p><strong>Click "Copy Text" to begin</strong></p>
+                        <p style="margin-top: 10px;">Your goal: Copy text to paste into an email.</p>
+                        <p style="margin-top: 10px; color: #666;">You're not thinking about AI suggestions at all...</p>
+                    </div>
+                    
+                    <div class="thought-bubble" id="thoughtBubble" style="display: none;">
+                        <strong>Your Thought:</strong><br>
+                        <span id="thoughtText"></span>
+                    </div>
+                    
+                    <div class="system-note">
+                        <strong>System Rule (Always the Same):</strong><br>
+                        IF clipboard changes → THEN analyze content and suggest relevant tools
+                    </div>
+                    
+                    <div class="stage-indicator incidental" id="stageIndicator">
+                        <div style="font-size: 1.3em; margin-bottom: 5px;">🟣 INCIDENTAL</div>
+                        Your awareness: None
+                    </div>
+                    
+                    <div class="interaction-count" id="interactionCount">
+                        Interactions: 0 / 6
+                    </div>
+                    
+                    <button class="reset-btn" onclick="reset()">↺ Reset Demo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let interactionCount = 0;
+        const narratives = [
+            {
+                text: "<p><strong>Click 'Copy Text' to begin</strong></p><p style='margin-top: 10px;'>Your goal: Copy text to paste into an email.</p><p style='margin-top: 10px; color: #666;'>You're not thinking about AI suggestions at all...</p>",
+                stage: "incidental",
+                position: 15,
+                thought: "",
+                showThought: false,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🟣 INCIDENTAL</div>Your awareness: None",
+                transition: "",
+                toolbarContent: "waiting",
+                documentText: "Meeting notes: The quarterly review is scheduled for 2PM tomorrow."
+            },
+            {
+                text: "<p><strong>🟣 INCIDENTAL INTERACTION</strong></p><p style='margin-top: 15px;'>AI tools appeared in the sidebar! But you didn't notice – you were focused on pasting the text into your email.</p><p style='margin-top: 15px; color: #666;'><strong>Key point:</strong> Your <em>purpose</em> was to copy-paste. The AI suggestion was <em>incidental</em> to your goal.</p>",
+                stage: "incidental",
+                position: 15,
+                thought: "Need to paste this into that email...",
+                showThought: true,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🟣 INCIDENTAL</div>Your awareness: Unaware of AI behavior",
+                transition: "",
+                toolbarContent: "text",
+                documentText: "New address: 123 Main Street, San Francisco, CA 94102"
+            },
+            {
+                text: "<p><strong>🟣 Still INCIDENTAL</strong></p><p style='margin-top: 15px;'>You copied an address. The sidebar changed again with relevant tools, but you're still focused on your primary task of getting the address into that form.</p><p style='margin-top: 15px; color: #666;'>The AI is helping you in the background, but you haven't consciously noticed the pattern yet.</p>",
+                stage: "incidental",
+                position: 15,
+                thought: "Where's that form I need to fill out?",
+                showThought: true,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🟣 INCIDENTAL</div>Your awareness: Peripheral awareness growing...",
+                transition: "",
+                toolbarContent: "address",
+                documentText: "Contact info: John Smith, john.smith@company.com, (555) 123-4567"
+            },
+            {
+                text: "<p><strong>⚡ COMPREHENSION HAPPENING</strong></p><p style='margin-top: 15px;'>\"Wait... the sidebar keeps changing based on what I copy!\"</p><p style='margin-top: 15px;'>You've <strong>become aware</strong> of the AI analyzing your clipboard. This is the transition called <em>comprehension</em>.</p><p style='margin-top: 15px; color: #2c5282; background: #bee3f8; padding: 10px; border-radius: 8px;'><strong>Moving to EXPECTED →</strong></p>",
+                stage: "expected",
+                position: 50,
+                thought: "Oh! The AI is reading what I copy and suggesting things!",
+                showThought: true,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🔵 EXPECTED</div>Your awareness: You anticipate the AI",
+                transition: "comprehension",
+                toolbarContent: "contact",
+                documentText: "Flight data: SFO to JFK, Flight AA123, Departure 8:30 AM"
+            },
+            {
+                text: "<p><strong>🔵 EXPECTED INTERACTION</strong></p><p style='margin-top: 15px;'>Now you <em>expect</em> the AI to analyze your clipboard and suggest tools. You might even glance at the sidebar when you copy something!</p><p style='margin-top: 15px; color: #666;'><strong>Key point:</strong> Same AI system, different user awareness. You now <em>anticipate</em> its behavior.</p>",
+                stage: "expected",
+                position: 50,
+                thought: "Let me check what suggestions it gives me this time...",
+                showThought: true,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🔵 EXPECTED</div>Your awareness: Anticipating and checking",
+                transition: "",
+                toolbarContent: "flight",
+                documentText: "Data to analyze: Revenue Q1: $2.5M, Q2: $3.1M, Q3: $2.8M, Q4: $3.7M"
+            },
+            {
+                text: "<p><strong>⚡ CO-OPTION HAPPENING</strong></p><p style='margin-top: 15px;'>\"I can <em>use</em> this! Let me copy different things to see what tools it suggests!\"</p><p style='margin-top: 15px;'>You're now <strong>deliberately exploiting</strong> the AI's behavior. This is <em>co-option</em>.</p><p style='margin-top: 15px; color: #22543d; background: #c6f6d5; padding: 10px; border-radius: 8px;'><strong>Moving to INTENTIONAL →</strong></p>",
+                stage: "intentional",
+                position: 85,
+                thought: "I'll copy these numbers to get spreadsheet and chart tools!",
+                showThought: true,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🟢 INTENTIONAL</div>Your awareness: Full control",
+                transition: "cooptation",
+                toolbarContent: "numbers",
+                documentText: "Research keywords: artificial intelligence, machine learning, neural networks"
+            },
+            {
+                text: "<p><strong>🟢 INTENTIONAL INTERACTION</strong></p><p style='margin-top: 15px;'>You're now <em>purposefully</em> copying content specifically to trigger the AI and get tool suggestions! The incidental feature has become an intentional discovery mechanism.</p><p style='margin-top: 15px; color: #666;'><strong>Complete transformation:</strong> What started as background AI analysis is now a deliberate tool. The system never changed – only your relationship to it.</p>",
+                stage: "intentional",
+                position: 85,
+                thought: "Perfect! I'm using the AI to find the right tools for my content.",
+                showThought: true,
+                stageText: "<div style='font-size: 1.3em; margin-bottom: 5px;'>🟢 INTENTIONAL</div>Your awareness: Deliberate exploitation",
+                transition: "",
+                toolbarContent: "keywords",
+                documentText: "More content to explore... (Try copying to get suggestions!)"
+            }
+        ];
+        
+        const toolbarContents = {
+            waiting: '<div style="color: #a0aec0; text-align: center; font-size: 0.85em; padding: 20px;">Waiting for clipboard activity...</div>',
+            text: `
+                <div class="toolbar-item"><span class="toolbar-icon">📧</span> Email draft tool</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📝</span> Text editor</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📄</span> Document formatter</div>
+            `,
+            address: `
+                <div class="toolbar-item"><span class="toolbar-icon">🗺️</span> Google Maps</div>
+                <div class="toolbar-item"><span class="toolbar-icon">🚗</span> Directions</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📍</span> Location services</div>
+            `,
+            contact: `
+                <div class="toolbar-item"><span class="toolbar-icon">👤</span> Contact directory</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📧</span> Send email</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📞</span> Call contact</div>
+            `,
+            flight: `
+                <div class="toolbar-item"><span class="toolbar-icon">✈️</span> Flight tracker</div>
+                <div class="toolbar-item"><span class="toolbar-icon">🧳</span> Travel booking</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📅</span> Add to calendar</div>
+            `,
+            numbers: `
+                <div class="toolbar-item"><span class="toolbar-icon">📊</span> Excel/Sheets</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📈</span> Create chart</div>
+                <div class="toolbar-item"><span class="toolbar-icon">🧮</span> Calculator</div>
+            `,
+            keywords: `
+                <div class="toolbar-item"><span class="toolbar-icon">🔍</span> Web search</div>
+                <div class="toolbar-item"><span class="toolbar-icon">📚</span> Research tools</div>
+                <div class="toolbar-item"><span class="toolbar-icon">🤖</span> AI analysis</div>
+            `
+        };
+        
+        function copyText() {
+            const copyTextElement = document.getElementById('copyText');
+            const indicator = document.getElementById('stageIndicator');
+            const narrative = document.getElementById('narrative');
+            const thoughtBubble = document.getElementById('thoughtBubble');
+            const thoughtText = document.getElementById('thoughtText');
+            const countDisplay = document.getElementById('interactionCount');
+            const userPosition = document.getElementById('userPosition');
+            const comprehensionZone = document.getElementById('comprehensionZone');
+            const cooptionZone = document.getElementById('cooptionZone');
+            const toolbarItems = document.getElementById('toolbarItems');
+            const documentArea = document.getElementById('documentArea');
+            
+            // Animate copy action
+            copyTextElement.classList.add('selected');
+            setTimeout(() => copyTextElement.classList.remove('selected'), 300);
+            
+            // Update count and narrative
+            if (interactionCount < narratives.length - 1) {
+                interactionCount++;
+            }
+            
+            const currentNarrative = narratives[interactionCount];
+            
+            // Update document content
+            documentArea.innerHTML = `
+                <p style="margin-bottom: 15px;">Working on your document...</p>
+                <div class="copy-text" id="copyText" onclick="copyText()">
+                    ${currentNarrative.documentText}
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                    (Click to copy text to clipboard)
+                </p>
+            `;
+            
+            // Update toolbar content
+            toolbarItems.innerHTML = toolbarContents[currentNarrative.toolbarContent];
+            if (currentNarrative.toolbarContent !== 'waiting') {
+                toolbarItems.classList.add('visible');
+            }
+            
+            // Update narrative
+            narrative.innerHTML = currentNarrative.text;
+            
+            // Update thought bubble
+            if (currentNarrative.showThought) {
+                thoughtBubble.style.display = 'block';
+                thoughtText.textContent = currentNarrative.thought;
+            } else {
+                thoughtBubble.style.display = 'none';
+            }
+            
+            // Update stage indicator
+            indicator.className = `stage-indicator ${currentNarrative.stage}`;
+            indicator.innerHTML = currentNarrative.stageText;
+            
+            // Move user position on continuum
+            userPosition.style.left = currentNarrative.position + '%';
+            
+            // Show transition zones
+            comprehensionZone.classList.remove('active');
+            cooptionZone.classList.remove('active');
+            
+            if (currentNarrative.transition === 'comprehension') {
+                comprehensionZone.classList.add('active');
+            } else if (currentNarrative.transition === 'cooptation') {
+                cooptionZone.classList.add('active');
+            }
+            
+            countDisplay.textContent = `Interactions: ${interactionCount} / 6`;
+        }
+        
+        function reset() {
+            interactionCount = 0;
+            const indicator = document.getElementById('stageIndicator');
+            const narrative = document.getElementById('narrative');
+            const thoughtBubble = document.getElementById('thoughtBubble');
+            const countDisplay = document.getElementById('interactionCount');
+            const userPosition = document.getElementById('userPosition');
+            const comprehensionZone = document.getElementById('comprehensionZone');
+            const cooptionZone = document.getElementById('cooptionZone');
+            const toolbarItems = document.getElementById('toolbarItems');
+            const documentArea = document.getElementById('documentArea');
+            
+            thoughtBubble.style.display = 'none';
+            comprehensionZone.classList.remove('active');
+            cooptionZone.classList.remove('active');
+            toolbarItems.classList.remove('visible');
+            
+            const initialNarrative = narratives[0];
+            narrative.innerHTML = initialNarrative.text;
+            indicator.className = 'stage-indicator incidental';
+            indicator.innerHTML = initialNarrative.stageText;
+            userPosition.style.left = '15%';
+            countDisplay.textContent = 'Interactions: 0 / 6';
+            
+            toolbarItems.innerHTML = toolbarContents['waiting'];
+            documentArea.innerHTML = `
+                <p style="margin-bottom: 15px;">Working on your document...</p>
+                <div class="copy-text" id="copyText" onclick="copyText()">
+                    Click to copy this text
+                </div>
+                <p style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                    (Your goal: Copy text to paste into an email)
+                </p>
+            `;
+        }
+    </script>
+</body>
+</html>
